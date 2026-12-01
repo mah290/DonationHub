@@ -29,6 +29,8 @@ namespace DonationHub.Infrastructure.Persistence
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+            modelBuilder.HasSequence<int>("ReceiptNumbers").StartsAt(1).IncrementsBy(1);
+
         }
     }
 }

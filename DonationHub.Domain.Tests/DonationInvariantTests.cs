@@ -15,10 +15,10 @@ public class DonationInvariantTests
     {
         var campaign = NewCampaign();
         var ex = Assert.Throws<DomainException>(() => NewDonation(campaign, decimal.Parse(amount)));
-        Assert.Equal("donation.amount_out_of_range", ex.Code);
+        Assert.Equal("Donation.AmountOutOfRange", ex.Code);
     }
 
-    // Invariant 4 (الحدود نفسها مقبولة)
+    // Invariant 4 
     [Theory]
     [InlineData("1.00")]
     [InlineData("10000.00")]
@@ -28,7 +28,7 @@ public class DonationInvariantTests
         Assert.Equal(DonationStatus.Pending, donation.Status);
     }
 
-    // Invariant 4 (الـ options قابلة للتغيير)
+    // Invariant 4 
     [Fact]
     public void Create_RespectsConfiguredOptions()
     {

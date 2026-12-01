@@ -12,5 +12,6 @@ namespace DonationHub.Application.Common.Abstractions
         IQueryable<Category> Categories { get; }
         IQueryable<Campaign> Campaigns { get; }
         IQueryable<Donation> Donations { get; }
+        IQueryable<Campaign> CampaignsIncludingDeleted { get; }
     }
 }

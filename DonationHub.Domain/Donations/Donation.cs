@@ -26,12 +26,12 @@ namespace DonationHub.Domain.Donations
         {
             campaign.EnsureCanAcceptDonation(now);   // Invariant #3
 
-            // Invariant #4
+            
             if (amount < options.MinAmount || amount > options.MaxAmount)
-                throw new DomainException("donation.amount_out_of_range",
+                throw new DomainException("Donation.AmountOutOfRange",
                     $"Amount must be between {options.MinAmount} and {options.MaxAmount}.");
             if (Math.Round(amount, 2) != amount)
-                throw new DomainException("donation.invalid_precision",
+                throw new DomainException("Donation.AmountOutOfRange",
                     "Amount cannot have more than 2 decimal places.");
 
             return new Donation
@@ -43,6 +43,14 @@ namespace DonationHub.Domain.Donations
                 Status = DonationStatus.Pending,
                 CreatedAt = now
             };
+        }
+        public void MarkSucceeded(Campaign campaign, string receiptNumber, DateTime now)
+        {
+            if (string.IsNullOrWhiteSpace(receiptNumber))
+                throw new DomainException("Donation.ReceiptRequired", "Receipt number is required.");
+
+            MarkSucceeded(campaign, now);   
+            ReceiptNumber = receiptNumber;
         }
 
         // Invariants #5, #6, #8
@@ -78,12 +86,12 @@ namespace DonationHub.Domain.Donations
             ReceiptNumber = receiptNumber;
             ReceiptFileName = receiptFileName;
         }
-
         private void EnsurePending()
         {
             if (Status != DonationStatus.Pending)
-                throw new DomainException("donation.final_state",
+                throw new DomainException("Donation.InvalidState",
                     "A succeeded or failed donation cannot change.");
         }
+
     }
 }

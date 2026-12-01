@@ -2,6 +2,7 @@
 using DonationHub.Application.Features.Auth;
 using DonationHub.Application.Features.Campaigns;
 using DonationHub.Application.Features.Categories;
+using DonationHub.Application.Features.Donations;
 using DonationHub.Domain.Donations;
 using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Interceptors;
@@ -75,6 +76,7 @@ namespace DonationHub.Infrastructure
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IReadDbContext, ReadDbContext>();
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+            services.AddScoped<IReceiptNumberGenerator, ReceiptNumberGenerator>();
             return services;
         }
     }

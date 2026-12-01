@@ -31,4 +31,6 @@ internal sealed class UnitOfWork(AppDbContext context, IDomainEventDispatcher di
 
         return rows;
     }
+
+    public void ClearChanges() => context.ChangeTracker.Clear();
 }

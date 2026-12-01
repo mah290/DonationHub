@@ -14,5 +14,8 @@ namespace DonationHub.Infrastructure.Persistence
         public IQueryable<Category> Categories => context.Categories.AsNoTracking();
         public IQueryable<Campaign> Campaigns => context.Campaigns.AsNoTracking();
         public IQueryable<Donation> Donations => context.Donations.AsNoTracking();
+
+        public IQueryable<Campaign> CampaignsIncludingDeleted => 
+            context.Campaigns.IgnoreQueryFilters().AsNoTracking();
     }
 }

@@ -298,3 +298,19 @@ campaign: Admin may manage any campaign, a CampaignManager only their own. When 
 does not own the resource the API answers `404 Campaign.NotFound`, identical to a missing id,
 so resource ids cannot be probed. `GET /campaigns/mine` returns the caller's campaigns in
 all statuses, paged, with both languages.
+
+### Donations and the success transaction
+
+A donation starts `Pending` (domain rules 3 and 4 run in `Donation.Create`). Marking it
+succeeded (a temporary admin stub until Stripe in Sprint 5) updates the donation, assigns a
+receipt number from a SQL Server sequence (`DN-{year}-{6 digits}`, unique even under
+concurrency, plus a unique index as a safety net) and adds the amount to the campaign, all in
+one `SaveChangesAsync` transaction. Domain events are published only after the commit.
+A payment that arrives after the campaign expired or completed is still accepted (the donor
+was charged) and logged as a warning.
+
+`RaisedAmount` is protected by the campaign `RowVersion`: if two donations succeed at the same
+time, the second save fails, the handler discards its tracked entities, reloads and retries
+(up to 5 times). We chose this over `ExecuteUpdateAsync` so the "campaign completed" rule and
+its event stay inside the entity instead of being duplicated in SQL; contention on a single
+campaign is low, so retries are rare.

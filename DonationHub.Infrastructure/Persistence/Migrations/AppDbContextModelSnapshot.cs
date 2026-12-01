@@ -22,6 +22,8 @@ namespace DonationHub.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence<int>("ReceiptNumbers");
+
             modelBuilder.Entity("DonationHub.Domain.Auth.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")

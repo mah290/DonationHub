@@ -1,0 +1,36 @@
+﻿using DonationHub.Api.Extensions;
+using DonationHub.Application.Features.Donations.CreateDonation;
+using DonationHub.Application.Features.Donations.GetDonationById;
+using DonationHub.Application.Features.Donations.GetMyDonations;
+using DonationHub.Domain.Users;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DonationHub.Api.Controllers;
+
+[ApiController]
+[Route("api/v1")]
+public sealed class DonationsController(IMediator mediator) : ControllerBase
+{
+    // DON-01
+    [HttpPost("campaigns/{campaignId:guid}/donations")]
+    [Authorize(Roles = $"{Roles.Donor},{Roles.CampaignManager},{Roles.Admin}")]
+    public async Task<IActionResult> Create(
+        Guid campaignId, CreateDonationCommand command, CancellationToken ct)
+        => this.ToCreatedAtRoute(
+            await mediator.Send(command with { CampaignId = campaignId, UserId = User.GetUserId() }, ct),
+            "GetDonationById", d => new { id = d.Id });
+
+    // DON-03
+    [HttpGet("donations/mine"), Authorize]
+    public async Task<IActionResult> GetMine([FromQuery] GetMyDonationsQuery query, CancellationToken ct)
+        => this.ToOk(await mediator.Send(
+            query with { UserId = User.GetUserId(), Language = Request.GetLanguage() }, ct));
+
+    // DON-04
+    [HttpGet("donations/{id:guid}", Name = "GetDonationById"), Authorize]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
+        => this.ToOk(await mediator.Send(
+            new GetDonationByIdQuery(id, User.GetUserId(), User.IsInRole(Roles.Admin), Request.GetLanguage()), ct));
+}
