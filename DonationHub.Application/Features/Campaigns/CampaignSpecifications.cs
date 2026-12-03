@@ -20,4 +20,18 @@ public static class CampaignSpecifications
 
     public static Specification<Campaign> TitleContains(string term) =>
         new ExpressionSpecification<Campaign>(c => c.TitleAr.Contains(term) || c.TitleEn.Contains(term));
+
+    public static Specification<Campaign> TitleContains(string term, bool arabic) =>
+        arabic
+            ? new ExpressionSpecification<Campaign>(c => c.TitleAr.Contains(term))
+            : new ExpressionSpecification<Campaign>(c => c.TitleEn.Contains(term));
+
+    public static Specification<Campaign> WithStatus(CampaignStatus status) =>
+        new ExpressionSpecification<Campaign>(c => c.Status == status);
+
+    public static Specification<Campaign> OwnedBy(Guid userId) =>
+        new ExpressionSpecification<Campaign>(c => c.CreatedByUserId == userId);
+
+    public static Specification<Campaign> All() =>
+        new ExpressionSpecification<Campaign>(_ => true);
 }

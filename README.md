@@ -314,3 +314,12 @@ time, the second save fails, the handler discards its tracked entities, reloads 
 (up to 5 times). We chose this over `ExecuteUpdateAsync` so the "campaign completed" rule and
 its event stay inside the entity instead of being duplicated in SQL; contention on a single
 campaign is low, so retries are rare.
+
+### Pagination, filtering and sorting
+
+List endpoints return `PagedList<T>` (`items`, `page`, `pageSize`, `totalCount`, `totalPages`),
+default page size 20, maximum 50 (a larger value is rejected with `Validation.Failed`). Paging
+runs in the database (`COUNT` + `OFFSET/FETCH` via `Skip`/`Take` on `IQueryable`). Campaign
+filters are composable specifications (search in the request-language title, category, status);
+sorting is whitelist-only (`CampaignSortBy` and `SortDirection` enums, never a column name from the
+client) with `Id` as a tie-breaker so pages stay stable.

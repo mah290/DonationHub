@@ -7,10 +7,11 @@ using DonationHub.Domain.Enums;
 using DonationHub.Domain.Users;
 using FluentValidation;
 using MediatR;
+using DonationHub.Application.Common.Validation;
 
 namespace DonationHub.Application.Features.Donations.GetAdminDonations;
 
-public sealed record GetAdminDonationsQuery : IRequest<Result<PagedResult<DonationDto>>>
+public sealed record GetAdminDonationsQuery : IRequest<Result<PagedList<DonationDto>>>
 {
     [JsonIgnore] public string Language { get; init; } = Languages.English;
     public DonationStatus? Status { get; init; }
@@ -19,27 +20,28 @@ public sealed record GetAdminDonationsQuery : IRequest<Result<PagedResult<Donati
     public DateTime? From { get; init; }
     public DateTime? To { get; init; }
     public int Page { get; init; } = 1;
-    public int PageSize { get; init; } = 20;
+    public int PageSize { get; init; } = Paging.DefaultPageSize;
 }
 
 public sealed class GetAdminDonationsQueryValidator : AbstractValidator<GetAdminDonationsQuery>
 {
     public GetAdminDonationsQueryValidator()
     {
-        RuleFor(x => x.Page).GreaterThanOrEqualTo(1);
-        RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
+        RuleFor(x => x.Page).ValidPage();
+        RuleFor(x => x.PageSize).ValidPageSize();
         RuleFor(x => x.Status!.Value).IsInEnum().When(x => x.Status is not null);
         RuleFor(x => x.To!.Value).GreaterThanOrEqualTo(x => x.From!.Value)
             .WithMessage("'To' must not be earlier than 'From'.")
             .When(x => x.From is not null && x.To is not null);
         RuleFor(x => x.Language).Must(Languages.IsSupported);
+
     }
 }
 
 internal sealed class GetAdminDonationsQueryHandler(IReadDbContext read, IAsyncQueryExecutor query)
-    : IRequestHandler<GetAdminDonationsQuery, Result<PagedResult<DonationDto>>>
+    : IRequestHandler<GetAdminDonationsQuery, Result<PagedList<DonationDto>>>
 {
-    public async Task<Result<PagedResult<DonationDto>>> Handle(GetAdminDonationsQuery q, CancellationToken ct)
+    public async Task<Result<PagedList<DonationDto>>> Handle(GetAdminDonationsQuery q, CancellationToken ct)
     {
         IQueryable<Donation> filtered = read.Donations;
 
@@ -59,11 +61,12 @@ internal sealed class GetAdminDonationsQueryHandler(IReadDbContext read, IAsyncQ
         }
 
         var total = await query.CountAsync(filtered, ct);
+        if (total == 0) return new PagedList<DonationDto>([], q.Page, q.PageSize, 0);
         var items = await query.ToListAsync(
             DonationReadModel.Project(filtered, read.CampaignsIncludingDeleted, q.Language == Languages.Arabic)
                 .Skip((q.Page - 1) * q.PageSize)
                 .Take(q.PageSize), ct);
 
-        return new PagedResult<DonationDto>(items, q.Page, q.PageSize, total);
+        return new PagedList<DonationDto>(items, q.Page, q.PageSize, total);
     }
 }

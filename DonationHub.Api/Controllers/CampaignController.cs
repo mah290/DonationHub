@@ -19,13 +19,21 @@ namespace DonationHub.Api.Controllers;
 public sealed class CampaignsController(IMediator mediator) : ControllerBase
 {
 
+    //[HttpGet, AllowAnonymous]
+    //public async Task<IActionResult> GetAll([FromQuery] Guid? categoryId, CancellationToken ct)
+    //=> this.ToOk(await mediator.Send(new GetCampaignsQuery(Request.GetLanguage(), categoryId), ct));
+
+    //[HttpGet("success-stories"), AllowAnonymous]
+    //public async Task<IActionResult> GetSuccessStories(CancellationToken ct)
+    //    => this.ToOk(await mediator.Send(new GetSuccessStoriesQuery(Request.GetLanguage()), ct));
+
     [HttpGet, AllowAnonymous]
-    public async Task<IActionResult> GetAll([FromQuery] Guid? categoryId, CancellationToken ct)
-    => this.ToOk(await mediator.Send(new GetCampaignsQuery(Request.GetLanguage(), categoryId), ct));
+    public async Task<IActionResult> GetAll([FromQuery] GetCampaignsQuery query, CancellationToken ct)
+    => this.ToOk(await mediator.Send(query with { Language = Request.GetLanguage() }, ct));
 
     [HttpGet("success-stories"), AllowAnonymous]
-    public async Task<IActionResult> GetSuccessStories(CancellationToken ct)
-        => this.ToOk(await mediator.Send(new GetSuccessStoriesQuery(Request.GetLanguage()), ct));
+    public async Task<IActionResult> GetSuccessStories([FromQuery] GetSuccessStoriesQuery query, CancellationToken ct)
+        => this.ToOk(await mediator.Send(query with { Language = Request.GetLanguage() }, ct));
 
     [HttpGet("{id:guid}", Name = "GetCampaignById"), AllowAnonymous]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)

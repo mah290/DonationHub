@@ -1,42 +1,55 @@
-﻿using DonationHub.Application.Common.Abstractions;
+﻿using System.Text.Json.Serialization;
+using DonationHub.Application.Common;
+using DonationHub.Application.Common.Abstractions;
 using DonationHub.Application.Common.Results;
+using DonationHub.Application.Common.Specifications;
+using DonationHub.Application.Common.Validation;
+using DonationHub.Domain.Enums;
 using FluentValidation;
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Text.Json.Serialization;
 
-namespace DonationHub.Application.Features.Campaigns.GetMyCampaigns
+namespace DonationHub.Application.Features.Campaigns.GetMyCampaigns;
+
+public sealed record GetMyCampaignsQuery : IRequest<Result<PagedList<CampaignAdminDto>>>
 {
-    public sealed record GetMyCampaignsQuery : IRequest<Result<PagedResult<CampaignAdminDto>>>
+    [JsonIgnore] public Guid UserId { get; init; }   
+    public string? Search { get; init; }             
+    public CampaignStatus? Status { get; init; }     
+    public CampaignSortBy SortBy { get; init; } = CampaignSortBy.CreatedAt;
+    public SortDirection Direction { get; init; } = SortDirection.Desc;
+    public int Page { get; init; } = 1;
+    public int PageSize { get; init; } = Paging.DefaultPageSize;
+}
+
+public sealed class GetMyCampaignsQueryValidator : AbstractValidator<GetMyCampaignsQuery>
+{
+    public GetMyCampaignsQueryValidator()
     {
-        [JsonIgnore] public Guid UserId { get; init; }   
-        public int Page { get; init; } = 1;
-        public int PageSize { get; init; } = 20;
+        RuleFor(x => x.UserId).NotEmpty();
+        RuleFor(x => x.Search).MaximumLength(100);
+        RuleFor(x => x.Status!.Value).IsInEnum().When(x => x.Status is not null);
+        RuleFor(x => x.SortBy).IsInEnum();
+        RuleFor(x => x.Direction).IsInEnum();
+        RuleFor(x => x.Page).ValidPage();
+        RuleFor(x => x.PageSize).ValidPageSize();
     }
+}
 
-    public sealed class GetMyCampaignsQueryValidator : AbstractValidator<GetMyCampaignsQuery>
+internal sealed class GetMyCampaignsQueryHandler(IReadDbContext read, IAsyncQueryExecutor query)
+    : IRequestHandler<GetMyCampaignsQuery, Result<PagedList<CampaignAdminDto>>>
+{
+    public async Task<Result<PagedList<CampaignAdminDto>>> Handle(GetMyCampaignsQuery q, CancellationToken ct)
     {
-        public GetMyCampaignsQueryValidator()
-        {
-            RuleFor(x => x.UserId).NotEmpty();
-            RuleFor(x => x.Page).GreaterThanOrEqualTo(1);
-            RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
-        }
-    }
+        var spec = CampaignSpecifications.OwnedBy(q.UserId);
 
-    internal sealed class GetMyCampaignsQueryHandler(IAsyncQueryExecutor query, IReadDbContext read) : IRequestHandler<GetMyCampaignsQuery, Result<PagedResult<CampaignAdminDto>>>
-    {
-        public async Task<Result<PagedResult<CampaignAdminDto>>> Handle(GetMyCampaignsQuery request, CancellationToken cancellationToken)
-        {
-            var mine = read.Campaigns.Where(c => c.CreatedByUserId == request.UserId);
+        if (q.Status is { } status)
+            spec = spec.And(CampaignSpecifications.WithStatus(status));
+        if (!string.IsNullOrWhiteSpace(q.Search))
+            spec = spec.And(CampaignSpecifications.TitleContains(q.Search.Trim()));
 
-            var TotalCount = await query.CountAsync(mine, cancellationToken);
+        var rows = CampaignListing.Sort(read.Campaigns.Satisfying(spec), q.SortBy, q.Direction)
+            .Select(CampaignAdminDto.Projection);
 
-            var items = await query.ToListAsync(mine.OrderByDescending(c => c.CreatedAt).Skip(request.Page - 1 * request.PageSize).Take(request.PageSize).Select(CampaignAdminDto.Projection), cancellationToken);
-
-            return new PagedResult<CampaignAdminDto>(items, request.Page, request.PageSize, TotalCount);
-        }
+        return await rows.ToPagedListAsync(query, q.Page, q.PageSize, ct);
     }
 }
