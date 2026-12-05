@@ -1,5 +1,6 @@
 ﻿using DonationHub.Application.Common;
 using DonationHub.Application.Common.Abstractions;
+using DonationHub.Application.Common.Caching;
 using DonationHub.Application.Common.Results;
 using DonationHub.Application.Features.Campaigns;
 using DonationHub.Application.Features.Campaigns.GetCampaigns;
@@ -77,7 +78,8 @@ public class GetCampaignsQueryHandlerTests
             Make("علاج", "Treatment", 20, _health, raised: 500m),
         };
         _read.Setup(r => r.Campaigns).Returns(campaigns.AsQueryable());
-        _sut = new(_read.Object, new InMemoryQueryExecutor(), TestData.NewClock());
+        _sut = new(_read.Object, new InMemoryQueryExecutor(), TestData.NewClock(),
+            NoCache.Instance, Microsoft.Extensions.Options.Options.Create(new CacheOptions()));
     }
 
     private Campaign Make(string ar, string en, int days, Guid category, decimal raised)

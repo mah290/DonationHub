@@ -323,3 +323,29 @@ runs in the database (`COUNT` + `OFFSET/FETCH` via `Skip`/`Take` on `IQueryable`
 filters are composable specifications (search in the request-language title, category, status);
 sorting is whitelist-only (`CampaignSortBy` and `SortDirection` enums, never a column name from the
 client) with `Id` as a tie-breaker so pages stay stable.
+
+### Caching (CMP-09)
+
+Public reads are cached with the cache-aside pattern behind `ICacheService` (Application):
+the categories list, public campaign list pages, success stories and campaign details
+(sliding 2 min, absolute 10 min; lists 1 min; categories 30 min, all from `CacheOptions`).
+`Cache:Provider` switches between `IMemoryCache` and `IDistributedCache` backed by Redis
+(`AddStackExchangeRedisCache`, local container: `docker run -d -p 6379:6379 redis:7-alpine`).
+If Redis is unavailable, reads fall back to the database (fail-open).
+
+**Keys** contain the language and every query parameter, e.g.
+`campaigns:{generation}:list:en:page=1:size=20:cat=-:status=Active:search=-:sort=CreatedAt-Desc`,
+so Arabic users never receive English data. Search text is trimmed and lower-cased.
+
+**Invalidation strategy.** `IDistributedCache` cannot delete by prefix, so each key group has a
+*generation* token embedded in its keys; invalidating a group replaces its generation, and old
+entries become unreachable and expire by TTL. This works identically for memory and Redis.
+Invalidation is centralized in `UnitOfWork.SaveChangesAsync`: after a successful commit, any
+changed `Campaign` (create, update, soft delete, cancel, status change, or a donation that
+succeeded and changed `RaisedAmount`) clears the `campaigns` group (lists, success stories) and
+that campaign's details group, and any changed `Category` clears the `categories` group. A failed
+save (e.g. a concurrency conflict) invalidates nothing. The generation is read before the query
+runs, so an invalidation that races with a load can never leave stale data readable.
+
+User-specific data (`/donations/mine`, `/campaigns/mine`, admin endpoints) is never cached, and
+error results (such as 404) are not cached.

@@ -1,8 +1,10 @@
 ﻿using DonationHub.Application.Common.Abstractions;
+using DonationHub.Application.Common.Caching;
 using DonationHub.Application.Common.Results;
 using DonationHub.Domain.Users;
 using FluentValidation;
 using MediatR;
+using Microsoft.Extensions.Options;
 
 namespace DonationHub.Application.Features.Campaigns.GetCampaignById;
 
@@ -18,20 +20,23 @@ public sealed class GetCampaignByIdQueryValidator : AbstractValidator<GetCampaig
 }
 
 internal sealed class GetCampaignByIdQueryHandler(
-    IReadDbContext read, IAsyncQueryExecutor query, TimeProvider clock)
+    IReadDbContext read, IAsyncQueryExecutor query, TimeProvider clock,
+    ICacheService cache, IOptions<CacheOptions> options)
     : IRequestHandler<GetCampaignByIdQuery, Result<CampaignDetailsDto>>
 {
-    public async Task<Result<CampaignDetailsDto>> Handle(GetCampaignByIdQuery q, CancellationToken ct)
-    {
-        var now = clock.GetUtcNow().UtcDateTime;
+    public Task<Result<CampaignDetailsDto>> Handle(GetCampaignByIdQuery q, CancellationToken ct) =>
+        cache.GetOrCreateResultAsync(
+            CacheKeys.CampaignGroup(q.Id), CacheKeys.CampaignDetails(q.Language), options.Value.DetailsPolicy(),
+            async token =>
+            {
+                var row = await query.FirstOrDefaultAsync(
+                    read.Campaigns
+                        .Where(c => c.Id == q.Id)
+                        .Select(CampaignReadModel.Projection(q.Language == Languages.Arabic)), token);
 
-        var row = await query.FirstOrDefaultAsync(
-            read.Campaigns
-                .Where(c => c.Id == q.Id)
-                .Select(CampaignReadModel.Projection(q.Language == Languages.Arabic)), ct);
+                if (row is null) return Result<CampaignDetailsDto>.Failure(CampaignErrors.NotFound());
 
-        if (row is null) return CampaignErrors.NotFound();
-
-        return CampaignReadModel.ToDetails(row, now);
-    }
+                return Result<CampaignDetailsDto>.Success(
+                    CampaignReadModel.ToDetails(row, clock.GetUtcNow().UtcDateTime));
+            }, ct);
 }

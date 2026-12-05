@@ -1,11 +1,13 @@
-﻿using System.Text.Json.Serialization;
-using DonationHub.Application.Common;
+﻿using DonationHub.Application.Common;
 using DonationHub.Application.Common.Abstractions;
+using DonationHub.Application.Common.Caching;
 using DonationHub.Application.Common.Results;
 using DonationHub.Application.Common.Validation;
 using DonationHub.Domain.Users;
 using FluentValidation;
 using MediatR;
+using Microsoft.Extensions.Options;
+using System.Text.Json.Serialization;
 
 namespace DonationHub.Application.Features.Campaigns.GetSuccessStories;
 
@@ -34,11 +36,20 @@ public sealed class GetSuccessStoriesQueryValidator : AbstractValidator<GetSucce
 }
 
 internal sealed class GetSuccessStoriesQueryHandler(
-    IReadDbContext read, IAsyncQueryExecutor query, TimeProvider clock)
+    IReadDbContext read, IAsyncQueryExecutor query, TimeProvider clock,
+    ICacheService cache, IOptions<CacheOptions> options)
     : IRequestHandler<GetSuccessStoriesQuery, Result<PagedList<CampaignListItemDto>>>
 {
-    public async Task<Result<PagedList<CampaignListItemDto>>> Handle(GetSuccessStoriesQuery q, CancellationToken ct) =>
-        await CampaignListing.RunPublicAsync(
-            read, query, CampaignSpecifications.Completed(), q.Search, q.CategoryId, q.SortBy, q.Direction,
-            q.Language, q.Page, q.PageSize, clock.GetUtcNow().UtcDateTime, ct);
+    public Task<Result<PagedList<CampaignListItemDto>>> Handle(GetSuccessStoriesQuery q, CancellationToken ct)
+    {
+        var key = CacheKeys.SuccessStories(
+            q.Language, q.Page, q.PageSize, q.CategoryId, q.Search, q.SortBy, q.Direction);
+
+        return cache.GetOrCreateResultAsync(CacheKeys.CampaignsGroup, key, options.Value.SuccessStoriesPolicy(),
+            async token => Result<PagedList<CampaignListItemDto>>.Success(
+                await CampaignListing.RunPublicAsync(
+                    read, query, CampaignSpecifications.Completed(), q.Search, q.CategoryId,
+                    q.SortBy, q.Direction, q.Language, q.Page, q.PageSize,
+                    clock.GetUtcNow().UtcDateTime, token)), ct);
+    }
 }

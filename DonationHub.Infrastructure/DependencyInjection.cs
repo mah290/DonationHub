@@ -1,9 +1,11 @@
 ﻿using DonationHub.Application.Common.Abstractions;
+using DonationHub.Application.Common.Caching;
 using DonationHub.Application.Features.Auth;
 using DonationHub.Application.Features.Campaigns;
 using DonationHub.Application.Features.Categories;
 using DonationHub.Application.Features.Donations;
 using DonationHub.Domain.Donations;
+using DonationHub.Infrastructure.Caching;
 using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Interceptors;
 using DonationHub.Infrastructure.Options;
@@ -11,6 +13,7 @@ using DonationHub.Infrastructure.Persistence;
 using DonationHub.Infrastructure.Seeding;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -77,6 +80,25 @@ namespace DonationHub.Infrastructure
             services.AddScoped<IReadDbContext, ReadDbContext>();
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
             services.AddScoped<IReceiptNumberGenerator, ReceiptNumberGenerator>();
+
+            // Caching
+            services.AddValidatedOptions<CacheOptions>(configuration, CacheOptions.SectionName);
+
+            services.AddMemoryCache();
+            services.AddStackExchangeRedisCache(_ => { });   
+            services.AddOptions<RedisCacheOptions>()
+                .Configure<IOptions<CacheOptions>>((redis, cache) =>
+                {
+                    redis.Configuration = cache.Value.RedisConnectionString;
+                    redis.InstanceName = cache.Value.InstanceName;
+                });
+
+            services.AddSingleton<MemoryCacheService>();
+            services.AddSingleton<DistributedCacheService>();
+            services.AddSingleton<ICacheService>(sp =>
+                sp.GetRequiredService<IOptions<CacheOptions>>().Value.Provider == CacheProvider.Redis
+                    ? sp.GetRequiredService<DistributedCacheService>()
+                    : sp.GetRequiredService<MemoryCacheService>());
             return services;
         }
     }
