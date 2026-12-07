@@ -17,7 +17,7 @@ internal sealed class AppExceptionHandler(ILogger<AppExceptionHandler> logger) :
             logger.LogWarning(exception, "Domain rule violated: {Code}", domain.Code);
 
             problem = ProblemFactory.Create(
-                httpContext, StatusCodes.Status422UnprocessableEntity, domain.Message, domain.Code);
+                httpContext, StatusCodes.Status422UnprocessableEntity, domain.Message, domain.Code, domain.Args);
         }
         else
         {

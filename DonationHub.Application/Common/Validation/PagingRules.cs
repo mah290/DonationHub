@@ -9,6 +9,5 @@ public static class PagingRules
         rule.InclusiveBetween(1, 1_000_000);  
 
     public static IRuleBuilderOptions<T, int> ValidPageSize<T>(this IRuleBuilder<T, int> rule) =>
-        rule.InclusiveBetween(1, Paging.MaxPageSize)
-            .WithMessage($"Page size must be between 1 and {Paging.MaxPageSize}.");
+    rule.InclusiveBetween(1, Paging.MaxPageSize);
 }

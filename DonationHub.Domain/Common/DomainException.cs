@@ -1,13 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
+namespace DonationHub.Domain.Common;
 
-namespace DonationHub.Domain.Common
+public sealed class DomainException : Exception
 {
-    public sealed class DomainException : Exception
+    public string Code { get; }
+    public IReadOnlyList<object> Args { get; }  
+    public DomainException(string code, string message, params object[] args) : base(message)
     {
-        public string Code { get; }
-
-        public DomainException(string code, string message) : base(message) => Code = code;
+        Code = code;
+        Args = args;
     }
 }

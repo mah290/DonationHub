@@ -1,9 +1,10 @@
-﻿using System.Text.Json.Serialization;
-using DonationHub.Application.Common.Abstractions;
+﻿using DonationHub.Application.Common.Abstractions;
 using DonationHub.Application.Common.Results;
+using DonationHub.Application.Common.Validation;
 using DonationHub.Domain.Users;
 using FluentValidation;
 using MediatR;
+using System.Text.Json.Serialization;
 
 namespace DonationHub.Application.Features.Auth.UpdateProfile;
 
@@ -20,9 +21,7 @@ public sealed class UpdateProfileCommandValidator : AbstractValidator<UpdateProf
     {
         RuleFor(x => x.UserId).NotEmpty();
         RuleFor(x => x.FullName).NotEmpty().MaximumLength(200);
-        RuleFor(x => x.PreferredLanguage!)
-            .Must(Languages.IsSupported).WithMessage("Preferred language must be 'en' or 'ar'.")
-            .When(x => x.PreferredLanguage is not null);
+        RuleFor(x => x.PreferredLanguage!).MustBeSupportedLanguage().When(x => x.PreferredLanguage is not null);
     }
 }
 

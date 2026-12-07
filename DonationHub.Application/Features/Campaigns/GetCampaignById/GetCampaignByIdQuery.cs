@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Common.Abstractions;
 using DonationHub.Application.Common.Caching;
 using DonationHub.Application.Common.Results;
+using DonationHub.Application.Common.Validation;
 using DonationHub.Domain.Users;
 using FluentValidation;
 using MediatR;
@@ -15,7 +16,7 @@ public sealed class GetCampaignByIdQueryValidator : AbstractValidator<GetCampaig
     public GetCampaignByIdQueryValidator()
     {
         RuleFor(x => x.Id).NotEmpty();
-        RuleFor(x => x.Language).Must(Languages.IsSupported).WithMessage("Language must be 'en' or 'ar'.");
+        RuleFor(x => x.Language).MustBeSupportedLanguage();
     }
 }
 

@@ -28,10 +28,10 @@ public sealed class GetCampaignsQueryValidator : AbstractValidator<GetCampaignsQ
 {
     public GetCampaignsQueryValidator()
     {
-        RuleFor(x => x.Language).Must(Languages.IsSupported).WithMessage("Language must be 'en' or 'ar'.");
+        RuleFor(x => x.Language).MustBeSupportedLanguage();
         RuleFor(x => x.Search).MaximumLength(100);
         RuleFor(x => x.Status!.Value).IsInEnum()
-            .NotEqual(CampaignStatus.Cancelled).WithMessage("Cancelled campaigns are not public.")
+            .NotEqual(CampaignStatus.Cancelled).WithErrorCode("Campaign.StatusNotPublic").WithMessage("Cancelled campaigns are not public.")
             .When(x => x.Status is not null);
         RuleFor(x => x.SortBy).IsInEnum();         
         RuleFor(x => x.Direction).IsInEnum();

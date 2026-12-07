@@ -10,7 +10,8 @@ namespace DonationHub.UnitTests;
 public class ValidationPipelineTests
 {
     private static ValidationBehavior<CreateCampaignCommand, Result<CampaignAdminDto>> Behavior() =>
-        new(new IValidator<CreateCampaignCommand>[] { new CreateCampaignCommandValidator() });
+    new(new IValidator<CreateCampaignCommand>[] { new CreateCampaignCommandValidator() },
+        TestLocalizer.Create());
 
     [Fact]
     public async Task InvalidRequest_ShortCircuitsWithValidationFailed_AndNeverInvokesHandler()

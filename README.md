@@ -349,3 +349,23 @@ runs, so an invalidation that races with a load can never leave stale data reada
 
 User-specific data (`/donations/mine`, `/campaigns/mine`, admin endpoints) is never cached, and
 error results (such as 404) are not cached.
+
+
+### Localization (ar / en)
+
+Supported cultures are `en` (default) and `ar`, resolved only from the `Accept-Language`
+header (anything else falls back to `en`); the localization middleware is the first in the
+pipeline so even exception responses are localized. Texts live in
+`SharedResource.resx` / `SharedResource.ar.resx` (Application), not in handlers:
+
+- **Error catalogue:** the resource key is the error code (`Campaign.NotFound`). Handlers keep
+  returning static `Error`s; `ProblemFactory` translates the message at the API boundary
+  with `IStringLocalizer`, filling arguments (`Donation.AmountOutOfRange`). If a key is
+  missing, the English message of the `Error` is used.
+- **Validation:** `ValidationBehavior` maps each FluentValidation error code to a template
+  (`Validation.NotEmptyValidator`), fills its placeholders and localizes field names
+  (`Property.TitleAr`).
+- **Data (CMP-11):** stored data stays bilingual (Ar/En columns) and is never translated.
+  Public campaign and category endpoints return a single localized `title`/`name` and
+  `description` chosen by the request culture (and the cache key includes the language);
+  Admin/manager endpoints return both languages.

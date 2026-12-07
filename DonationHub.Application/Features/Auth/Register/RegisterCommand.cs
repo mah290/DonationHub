@@ -22,23 +22,23 @@ namespace DonationHub.Application.Features.Auth.Register
     {
         public RegisterCommandValidator()
         {
-            RuleFor(x =>x.
+            RuleFor(x => x.
             Email)
                 .NotEmpty()
                 .EmailAddress().MaximumLength(256);
             RuleFor(x => x.FullName).NotEmpty().MaximumLength(200);
             RuleFor(x => x.Password).MeetsPasswordPolicy();
-            RuleFor(x => x.PreferredLanguage).Must(Languages.IsSupported).WithMessage($"Preferred language must be one of the supported languages 'en' or 'ar' ");
+            RuleFor(x => x.PreferredLanguage).MustBeSupportedLanguage();
         }
-    }
 
-    internal sealed class RegisterCommandHandler(IIdentityService identity) : IRequestHandler<RegisterCommand, Result<UserProfileDto>>
-    {
-        public async Task<Result<UserProfileDto>> Handle(RegisterCommand request, CancellationToken cancellationToken)
+        internal sealed class RegisterCommandHandler(IIdentityService identity) : IRequestHandler<RegisterCommand, Result<UserProfileDto>>
         {
-            var result = await identity.CreateUserAsync(request.Email, request.FullName, request.Password, request.PreferredLanguage, Roles.Donor, cancellationToken);
-            if (result.IsFailure) return result.Error;
-            return UserProfileDto.From(result.Value);
+            public async Task<Result<UserProfileDto>> Handle(RegisterCommand request, CancellationToken cancellationToken)
+            {
+                var result = await identity.CreateUserAsync(request.Email, request.FullName, request.Password, request.PreferredLanguage, Roles.Donor, cancellationToken);
+                if (result.IsFailure) return result.Error;
+                return UserProfileDto.From(result.Value);
+            }
         }
     }
 }

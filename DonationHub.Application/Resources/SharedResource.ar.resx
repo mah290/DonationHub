@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<data name="Validation.Failed" xml:space="preserve"><value>حدث خطأ واحد أو أكثر في التحقق من البيانات.</value></data>
+	<data name="Auth.InvalidCredentials" xml:space="preserve"><value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value></data>
+	<data name="Auth.EmailAlreadyExists" xml:space="preserve"><value>البريد الإلكتروني مسجّل بالفعل.</value></data>
+	<data name="Auth.RefreshTokenInvalid" xml:space="preserve"><value>رمز التحديث غير صالح أو منتهي أو ملغى.</value></data>
+	<data name="Auth.AccountDeactivated" xml:space="preserve"><value>هذا الحساب معطّل.</value></data>
+	<data name="Auth.CurrentPasswordIncorrect" xml:space="preserve"><value>كلمة المرور الحالية غير صحيحة.</value></data>
+	<data name="Auth.UnsupportedLanguage" xml:space="preserve"><value>اللغة المفضلة يجب أن تكون 'en' أو 'ar'.</value></data>
+	<data name="Auth.Unauthorized" xml:space="preserve"><value>يلزم تسجيل الدخول للوصول إلى هذا المورد.</value></data>
+	<data name="Auth.Forbidden" xml:space="preserve"><value>ليس لديك صلاحية للوصول إلى هذا المورد.</value></data>
+	<data name="Category.NotFound" xml:space="preserve"><value>التصنيف غير موجود.</value></data>
+	<data name="Category.HasCampaigns" xml:space="preserve"><value>لا يمكن حذف تصنيف ما زال يحتوي على حملات.</value></data>
+	<data name="Category.NameAlreadyExists" xml:space="preserve"><value>يوجد تصنيف بنفس الاسم العربي أو الإنجليزي.</value></data>
+	<data name="Campaign.NotFound" xml:space="preserve"><value>الحملة غير موجودة.</value></data>
+	<data name="Campaign.NotActive" xml:space="preserve"><value>الحملة غير نشطة (مكتملة أو منتهية أو ملغاة).</value></data>
+	<data name="Campaign.GoalBelowRaised" xml:space="preserve"><value>لا يمكن أن يكون المبلغ المستهدف أقل من المبلغ الذي تم جمعه.</value></data>
+	<data name="Campaign.EndDateInPast" xml:space="preserve"><value>يجب أن يكون تاريخ الانتهاء في المستقبل.</value></data>
+	<data name="Campaign.ConcurrencyConflict" xml:space="preserve"><value>تم تعديل الحملة بواسطة شخص آخر. أعد تحميلها وحاول مرة أخرى.</value></data>
+	<data name="Donation.NotFound" xml:space="preserve"><value>التبرع غير موجود.</value></data>
+	<data name="Donation.AmountOutOfRange" xml:space="preserve"><value>يجب أن يكون المبلغ بين {0} و{1}، بحد أقصى خانتين عشريتين.</value></data>
+	<data name="Donation.InvalidState" xml:space="preserve"><value>التبرع في حالة نهائية ولا يمكن تغييره.</value></data>
+	<data name="Common.RateLimited" xml:space="preserve"><value>تم تجاوز الحد المسموح من الطلبات. حاول لاحقاً.</value></data>
+	<data name="Common.InternalError" xml:space="preserve"><value>حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.</value></data>
+	<data name="Common.BadRequest" xml:space="preserve"><value>الطلب غير صالح.</value></data>
+	<data name="File.InvalidType" xml:space="preserve"><value>نوع الملف غير مسموح به.</value></data>
+	<data name="File.TooLarge" xml:space="preserve"><value>حجم الملف يتجاوز الحد الأقصى المسموح.</value></data>
+	<data name="Payment.InvalidSignature" xml:space="preserve"><value>توقيع الـ webhook غير صالح.</value></data>
+	<data name="Idempotency.KeyReusedWithDifferentRequest" xml:space="preserve"><value>تم استخدام مفتاح Idempotency-Key مسبقاً مع طلب مختلف.</value></data>
+
+	<data name="Validation.NotEmptyValidator" xml:space="preserve"><value>حقل '{PropertyName}' مطلوب.</value></data>
+	<data name="Validation.EmailValidator" xml:space="preserve"><value>'{PropertyName}' ليس بريداً إلكترونياً صالحاً.</value></data>
+	<data name="Validation.MaximumLengthValidator" xml:space="preserve"><value>يجب ألا يزيد '{PropertyName}' عن {MaxLength} حرفاً.</value></data>
+	<data name="Validation.MinimumLengthValidator" xml:space="preserve"><value>يجب ألا يقل '{PropertyName}' عن {MinLength} أحرف.</value></data>
+	<data name="Validation.GreaterThanValidator" xml:space="preserve"><value>يجب أن يكون '{PropertyName}' أكبر من {ComparisonValue}.</value></data>
+	<data name="Validation.GreaterThanOrEqualValidator" xml:space="preserve"><value>يجب أن يكون '{PropertyName}' أكبر من أو يساوي {ComparisonValue}.</value></data>
+	<data name="Validation.InclusiveBetweenValidator" xml:space="preserve"><value>يجب أن يكون '{PropertyName}' بين {From} و{To}.</value></data>
+	<data name="Validation.EnumValidator" xml:space="preserve"><value>قيمة '{PropertyName}' غير مسموح بها.</value></data>
+	<data name="Validation.NotEqualValidator" xml:space="preserve"><value>قيمة '{PropertyName}' غير مسموح بها.</value></data>
+	<data name="Validation.ScalePrecisionValidator" xml:space="preserve"><value>يجب ألا يزيد '{PropertyName}' عن {ExpectedScale} خانات عشرية.</value></data>
+	<data name="Validation.PredicateValidator" xml:space="preserve"><value>قيمة '{PropertyName}' غير صالحة.</value></data>
+	<data name="Validation.Password.Uppercase" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على حرف كبير.</value></data>
+	<data name="Validation.Password.Lowercase" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على حرف صغير.</value></data>
+	<data name="Validation.Password.Digit" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على رقم.</value></data>
+	<data name="Validation.Language.Unsupported" xml:space="preserve"><value>اللغة يجب أن تكون 'en' أو 'ar'.</value></data>
+	<data name="Validation.Role.Invalid" xml:space="preserve"><value>الدور يجب أن يكون 'Admin' أو 'CampaignManager'.</value></data>
+	<data name="Validation.Campaign.StatusNotPublic" xml:space="preserve"><value>الحملات الملغاة غير متاحة للعامة.</value></data>
+	<data name="Validation.DateRange.Invalid" xml:space="preserve"><value>يجب ألا يسبق تاريخ 'To' تاريخ 'From'.</value></data>
+
+	<data name="Property.Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+	<data name="Property.FullName" xml:space="preserve"><value>الاسم الكامل</value></data>
+	<data name="Property.Password" xml:space="preserve"><value>كلمة المرور</value></data>
+	<data name="Property.CurrentPassword" xml:space="preserve"><value>كلمة المرور الحالية</value></data>
+	<data name="Property.NewPassword" xml:space="preserve"><value>كلمة المرور الجديدة</value></data>
+	<data name="Property.TemporaryPassword" xml:space="preserve"><value>كلمة المرور المؤقتة</value></data>
+	<data name="Property.PreferredLanguage" xml:space="preserve"><value>اللغة المفضلة</value></data>
+	<data name="Property.Language" xml:space="preserve"><value>اللغة</value></data>
+	<data name="Property.Role" xml:space="preserve"><value>الدور</value></data>
+	<data name="Property.TitleAr" xml:space="preserve"><value>العنوان بالعربية</value></data>
+	<data name="Property.TitleEn" xml:space="preserve"><value>العنوان بالإنجليزية</value></data>
+	<data name="Property.DescriptionAr" xml:space="preserve"><value>الوصف بالعربية</value></data>
+	<data name="Property.DescriptionEn" xml:space="preserve"><value>الوصف بالإنجليزية</value></data>
+	<data name="Property.NameAr" xml:space="preserve"><value>الاسم بالعربية</value></data>
+	<data name="Property.NameEn" xml:space="preserve"><value>الاسم بالإنجليزية</value></data>
+	<data name="Property.GoalAmount" xml:space="preserve"><value>المبلغ المستهدف</value></data>
+	<data name="Property.EndDate" xml:space="preserve"><value>تاريخ الانتهاء</value></data>
+	<data name="Property.CategoryId" xml:space="preserve"><value>التصنيف</value></data>
+	<data name="Property.RowVersion" xml:space="preserve"><value>نسخة السجل</value></data>
+	<data name="Property.RefreshToken" xml:space="preserve"><value>رمز التحديث</value></data>
+	<data name="Property.Page" xml:space="preserve"><value>الصفحة</value></data>
+	<data name="Property.PageSize" xml:space="preserve"><value>حجم الصفحة</value></data>
+	<data name="Property.Search" xml:space="preserve"><value>البحث</value></data>
+	<data name="Property.Status" xml:space="preserve"><value>الحالة</value></data>
+	<data name="Property.SortBy" xml:space="preserve"><value>الترتيب حسب</value></data>
+	<data name="Property.Direction" xml:space="preserve"><value>الاتجاه</value></data>
+	<data name="Property.From" xml:space="preserve"><value>من</value></data>
+	<data name="Property.To" xml:space="preserve"><value>إلى</value></data>
+	<data name="Property.Id" xml:space="preserve"><value>المعرّف</value></data>
+	<data name="Property.UserId" xml:space="preserve"><value>المستخدم</value></data>
+	<data name="Property.Amount" xml:space="preserve"><value>المبلغ</value></data>
+</root>

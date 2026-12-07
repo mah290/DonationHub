@@ -13,7 +13,8 @@ internal static class DomainErrorMap
         "Campaign.EndDateInPast" => CampaignErrors.EndDateInPast(),
         "Campaign.GoalBelowRaised" => CampaignErrors.GoalBelowRaised(),
         "Campaign.NotActive" => CampaignErrors.NotActive(),
-        "Donation.AmountOutOfRange" => DonationErrors.AmountOutOfRange(ex.Message),
+        //"Donation.AmountOutOfRange" => DonationErrors.AmountOutOfRange(ex.Message),
+        "Donation.AmountOutOfRange" => DonationErrors.AmountOutOfRange(ex.Message, ex.Args),
         "Donation.InvalidState" => DonationErrors.InvalidState(),
         "Campaign.InvalidGoal" => CommonErrors.ValidationFailed(
             new Dictionary<string, string[]> { ["goalAmount"] = [ex.Message] }),

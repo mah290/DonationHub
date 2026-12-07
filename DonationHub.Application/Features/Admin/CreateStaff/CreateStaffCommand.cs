@@ -29,10 +29,9 @@ namespace DonationHub.Application.Features.Admin.CreateStaff
             RuleFor(x => x.FullName).NotEmpty().MaximumLength(200);
             RuleFor(x => x.TemporaryPassword).MeetsPasswordPolicy();
             RuleFor(x => x.Role)
-                .Must(r => r is Roles.Admin or Roles.CampaignManager)
+                .Must(r => r is Roles.Admin or Roles.CampaignManager).WithErrorCode("Role.Invalid")
                 .WithMessage("Role must be 'Admin' or 'CampaignManager'.");
-            RuleFor(x => x.PreferredLanguage)
-                .Must(Languages.IsSupported).WithMessage("Preferred language must be 'en' or 'ar'.");
+            RuleFor(x => x.PreferredLanguage).MustBeSupportedLanguage();
         }
     }
 

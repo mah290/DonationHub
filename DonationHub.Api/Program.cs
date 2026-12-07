@@ -3,10 +3,13 @@ using DonationHub.Api.ExceptionHandling;
 using DonationHub.Api.OpenApi;
 using DonationHub.Application;
 using DonationHub.Application.Common.Abstractions;
+using DonationHub.Application.Resources;
 using DonationHub.Infrastructure;
 using DonationHub.Infrastructure.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -71,10 +74,18 @@ builder.Services.AddProblemDetails(options =>
         ctx.ProblemDetails.Type = $"https://httpstatuses.io/{ctx.ProblemDetails.Status}";
         ctx.ProblemDetails.Extensions["traceId"] =
             System.Diagnostics.Activity.Current?.Id ?? ctx.HttpContext.TraceIdentifier;
-        ctx.ProblemDetails.Extensions.TryAdd("code", "Common.BadRequest");
+
+        if (ctx.ProblemDetails.Extensions.ContainsKey("code")) return;
+
+        ctx.ProblemDetails.Extensions["code"] = "Common.BadRequest";
+        if (ctx.ProblemDetails.Status == StatusCodes.Status400BadRequest)
+            ctx.ProblemDetails.Title = ctx.HttpContext.RequestServices
+                .GetRequiredService<IStringLocalizer<SharedResource>>()["Common.BadRequest"];
     };
 });
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
+
+builder.Services.AddLocalization();
 
 //// Add services to the container.
 
@@ -86,6 +97,17 @@ builder.Services.AddOpenApi(options =>
 });
 
 var app = builder.Build();
+
+string[] cultures = ["en", "ar"];
+app.UseRequestLocalization(o =>
+{
+    o.SetDefaultCulture("en")
+     .AddSupportedCultures(cultures)
+     .AddSupportedUICultures(cultures);
+
+    o.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
+    o.ApplyCurrentCultureToResponseHeaders = true;   
+});
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();

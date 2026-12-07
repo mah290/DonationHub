@@ -30,7 +30,7 @@ public sealed class GetAdminDonationsQueryValidator : AbstractValidator<GetAdmin
         RuleFor(x => x.Page).ValidPage();
         RuleFor(x => x.PageSize).ValidPageSize();
         RuleFor(x => x.Status!.Value).IsInEnum().When(x => x.Status is not null);
-        RuleFor(x => x.To!.Value).GreaterThanOrEqualTo(x => x.From!.Value)
+        RuleFor(x => x.To!.Value).GreaterThanOrEqualTo(x => x.From!.Value).WithErrorCode("DateRange.Invalid")
             .WithMessage("'To' must not be earlier than 'From'.")
             .When(x => x.From is not null && x.To is not null);
         RuleFor(x => x.Language).Must(Languages.IsSupported);

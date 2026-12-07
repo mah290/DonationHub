@@ -26,7 +26,7 @@ public sealed class GetSuccessStoriesQueryValidator : AbstractValidator<GetSucce
 {
     public GetSuccessStoriesQueryValidator()
     {
-        RuleFor(x => x.Language).Must(Languages.IsSupported).WithMessage("Language must be 'en' or 'ar'.");
+        RuleFor(x => x.Language).MustBeSupportedLanguage();
         RuleFor(x => x.Search).MaximumLength(100);
         RuleFor(x => x.SortBy).IsInEnum();
         RuleFor(x => x.Direction).IsInEnum();

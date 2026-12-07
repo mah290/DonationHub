@@ -15,13 +15,20 @@ namespace DonationHub.Api.Controllers;
 [Route("api/v1/categories")]
 public sealed class CategoriesController(IMediator mediator) : ControllerBase
 {
+    //[HttpGet, AllowAnonymous]
+    //public async Task<IActionResult> GetAll(CancellationToken ct)
+    //    => this.ToOk(await mediator.Send(new GetCategoriesQuery(), ct));
+
+    //[HttpGet("{id:guid}", Name = "GetCategoryById"), AllowAnonymous]
+    //public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
+    //    => this.ToOk(await mediator.Send(new GetCategoryByIdQuery(id), ct));
     [HttpGet, AllowAnonymous]
     public async Task<IActionResult> GetAll(CancellationToken ct)
-        => this.ToOk(await mediator.Send(new GetCategoriesQuery(), ct));
+    => this.ToOk(await mediator.Send(new GetCategoriesQuery(Request.GetLanguage()), ct));
 
     [HttpGet("{id:guid}", Name = "GetCategoryById"), AllowAnonymous]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
-        => this.ToOk(await mediator.Send(new GetCategoryByIdQuery(id), ct));
+        => this.ToOk(await mediator.Send(new GetCategoryByIdQuery(id, Request.GetLanguage()), ct));
 
     [HttpPost, Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Create(CreateCategoryCommand command, CancellationToken ct)

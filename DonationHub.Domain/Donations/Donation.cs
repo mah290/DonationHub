@@ -3,6 +3,7 @@ using DonationHub.Domain.Common;
 using DonationHub.Domain.Enums;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net.NetworkInformation;
 using System.Text;
 
@@ -26,13 +27,18 @@ namespace DonationHub.Domain.Donations
         {
             campaign.EnsureCanAcceptDonation(now);   // Invariant #3
 
-            
-            if (amount < options.MinAmount || amount > options.MaxAmount)
+
+            //if (amount < options.MinAmount || amount > options.MaxAmount)
+            //    throw new DomainException("Donation.AmountOutOfRange",
+            //        $"Amount must be between {options.MinAmount} and {options.MaxAmount}.");
+            //if (Math.Round(amount, 2) != amount)
+            //    throw new DomainException("Donation.AmountOutOfRange",
+            //        "Amount cannot have more than 2 decimal places.");
+            if (amount < options.MinAmount || amount > options.MaxAmount || Math.Round(amount, 2) != amount)
                 throw new DomainException("Donation.AmountOutOfRange",
-                    $"Amount must be between {options.MinAmount} and {options.MaxAmount}.");
-            if (Math.Round(amount, 2) != amount)
-                throw new DomainException("Donation.AmountOutOfRange",
-                    "Amount cannot have more than 2 decimal places.");
+                    $"Amount must be between {options.MinAmount} and {options.MaxAmount}, with at most two decimal places.",
+                    options.MinAmount.ToString("0.##", CultureInfo.InvariantCulture),
+                    options.MaxAmount.ToString("0.##", CultureInfo.InvariantCulture));
 
             return new Donation
             {

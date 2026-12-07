@@ -17,11 +17,17 @@ namespace DonationHub.Application.Common.Results
         TooManyRequests        // 429
     }
 
+    //public sealed record Error(
+    //string Code,
+    //string Message,
+    //ErrorType Type,
+    //IReadOnlyDictionary<string, string[]>? ValidationErrors = null);
     public sealed record Error(
     string Code,
     string Message,
     ErrorType Type,
-    IReadOnlyDictionary<string, string[]>? ValidationErrors = null);
+    IReadOnlyDictionary<string, string[]>? ValidationErrors = null,
+    IReadOnlyList<object>? Args = null);
     public class Result
     {
         private readonly Error? _error;

@@ -18,3 +18,11 @@ public sealed record CategoryDto(
     private static readonly Func<Category, CategoryDto> Compiled = Projection.Compile();
     public static CategoryDto From(Category category) => Compiled(category);
 }
+public sealed record CategoryPublicDto(Guid Id, string Name, string Description)
+{
+    public static Expression<Func<Category, CategoryPublicDto>> Projection(bool arabic) =>
+        c => new CategoryPublicDto(
+            c.Id,
+            arabic ? c.NameAr : c.NameEn,
+            arabic ? c.DescriptionAr : c.DescriptionEn);
+}
