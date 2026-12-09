@@ -1,4 +1,6 @@
-﻿using DonationHub.Api.Extensions;
+﻿using Asp.Versioning;
+using DonationHub.Api.Extensions;
+using DonationHub.Api.RateLimiting;
 using DonationHub.Application.Features.Auth.ChangePassword;
 using DonationHub.Application.Features.Auth.GetMe;
 using DonationHub.Application.Features.Auth.Login;
@@ -9,22 +11,26 @@ using DonationHub.Application.Features.Auth.UpdateProfile;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DonationHub.Api.Controllers;
 
 [ApiController]
-[Route("api/v1/auth")]
+//[Route("api/v1/auth")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/auth")]
 public sealed class AuthController(IMediator mediator) : ControllerBase
 {
-    [HttpPost("register"), AllowAnonymous]
+    [HttpPost("register"), AllowAnonymous, EnableRateLimiting(RateLimitPolicies.Auth)]
+
     public async Task<IActionResult> Register(RegisterCommand command, CancellationToken ct)
         => this.ToCreated(await mediator.Send(command, ct));
 
-    [HttpPost("login"), AllowAnonymous]
+    [HttpPost("login"), AllowAnonymous, EnableRateLimiting(RateLimitPolicies.Auth)]
     public async Task<IActionResult> Login(LoginCommand command, CancellationToken ct)
         => this.ToOk(await mediator.Send(command, ct));
 
-    [HttpPost("refresh"), AllowAnonymous]
+    [HttpPost("refresh"), AllowAnonymous, EnableRateLimiting(RateLimitPolicies.Auth)]
     public async Task<IActionResult> Refresh(RefreshTokenCommand command, CancellationToken ct)
         => this.ToOk(await mediator.Send(command, ct));
 

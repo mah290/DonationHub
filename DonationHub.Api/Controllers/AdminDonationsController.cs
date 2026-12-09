@@ -1,4 +1,5 @@
-﻿using DonationHub.Api.Extensions;
+﻿using Asp.Versioning;
+using DonationHub.Api.Extensions;
 using DonationHub.Application.Features.Donations.GetAdminDonations;
 using DonationHub.Application.Features.Donations.MarkDonationSucceeded;
 using DonationHub.Domain.Users;
@@ -9,7 +10,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace DonationHub.Api.Controllers;
 
 [ApiController]
-[Route("api/v1/admin/donations")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/admin/donations")]
 [Authorize(Roles = Roles.Admin)]
 public sealed class AdminDonationsController(IMediator mediator) : ControllerBase
 {

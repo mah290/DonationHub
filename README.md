@@ -369,3 +369,26 @@ pipeline so even exception responses are localized. Texts live in
   Public campaign and category endpoints return a single localized `title`/`name` and
   `description` chosen by the request culture (and the cache key includes the language);
   Admin/manager endpoints return both languages.
+
+### API versioning and rate limiting
+
+**Versioning:** URL-segment versions (`/api/v1/...`) with `Asp.Versioning.Mvc`; controllers carry
+`[ApiVersion("1.0")]` and the route `api/v{version:apiVersion}/...`. The API explorer names each
+version group `v1`, `v2`..., and one OpenAPI document is registered per version
+(`/openapi/v1.json`); Scalar lists one document per version.
+
+**Rate limiting (SRS §6.4):** the built-in ASP.NET Core rate limiter (fixed window) with limits
+from `RateLimitOptions` (validated on startup):
+
+| Policy | Applies to | Default |
+|---|---|---|
+| `global` | all endpoints, partitioned per client IP | 100 / minute |
+| `auth` | login, register, refresh, per IP | 10 / minute |
+| `donations` | donation creation (checkout from Sprint 5), per user | 20 / minute |
+
+The Stripe webhook (Sprint 5) is excluded with `[DisableRateLimiting]`. Rejected requests get
+`429 Too Many Requests` with a `Retry-After` header and a localized ProblemDetails body
+(`code: Common.RateLimited`). The limiter runs after authentication so the `donations` policy can
+partition by the user id. Counters are kept in memory per instance; behind a reverse proxy the
+forwarded client IP must be configured (`UseForwardedHeaders`), and multiple instances would need a
+shared store.

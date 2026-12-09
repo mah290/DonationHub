@@ -99,6 +99,7 @@ namespace DonationHub.Infrastructure
                 sp.GetRequiredService<IOptions<CacheOptions>>().Value.Provider == CacheProvider.Redis
                     ? sp.GetRequiredService<DistributedCacheService>()
                     : sp.GetRequiredService<MemoryCacheService>());
+            services.AddValidatedOptions<RateLimitOptions>(configuration, RateLimitOptions.SectionName);
             return services;
         }
     }

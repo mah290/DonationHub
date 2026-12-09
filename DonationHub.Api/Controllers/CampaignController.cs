@@ -1,4 +1,5 @@
-﻿using DonationHub.Api.Extensions;
+﻿using Asp.Versioning;
+using DonationHub.Api.Extensions;
 using DonationHub.Application.Features.Campaigns.CancelCampaign;
 using DonationHub.Application.Features.Campaigns.CreateCampaign;
 using DonationHub.Application.Features.Campaigns.DeleteCampaign;
@@ -15,7 +16,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace DonationHub.Api.Controllers;
 
 [ApiController]
-[Route("api/v1/campaigns")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/campaigns")]
 public sealed class CampaignsController(IMediator mediator) : ControllerBase
 {
 

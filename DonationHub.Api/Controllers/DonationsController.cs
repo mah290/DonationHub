@@ -1,4 +1,6 @@
-﻿using DonationHub.Api.Extensions;
+﻿using Asp.Versioning;
+using DonationHub.Api.Extensions;
+using DonationHub.Api.RateLimiting;
 using DonationHub.Application.Features.Donations.CreateDonation;
 using DonationHub.Application.Features.Donations.GetDonationById;
 using DonationHub.Application.Features.Donations.GetMyDonations;
@@ -6,16 +8,19 @@ using DonationHub.Domain.Users;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DonationHub.Api.Controllers;
 
 [ApiController]
-[Route("api/v1")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}")]
 public sealed class DonationsController(IMediator mediator) : ControllerBase
 {
     // DON-01
     [HttpPost("campaigns/{campaignId:guid}/donations")]
     [Authorize(Roles = $"{Roles.Donor},{Roles.CampaignManager},{Roles.Admin}")]
+    [EnableRateLimiting(RateLimitPolicies.Donations)]
     public async Task<IActionResult> Create(
         Guid campaignId, CreateDonationCommand command, CancellationToken ct)
         => this.ToCreatedAtRoute(

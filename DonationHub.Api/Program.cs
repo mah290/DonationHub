@@ -1,6 +1,8 @@
+using Asp.Versioning;
 using DonationHub.Api.Authorization;
 using DonationHub.Api.ExceptionHandling;
 using DonationHub.Api.OpenApi;
+using DonationHub.Api.RateLimiting;
 using DonationHub.Application;
 using DonationHub.Application.Common.Abstractions;
 using DonationHub.Application.Resources;
@@ -91,6 +93,26 @@ builder.Services.AddLocalization();
 
 //builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+string[] apiVersions = ["v1"];
+
+builder.Services
+    .AddApiVersioning(o =>
+    {
+        o.DefaultApiVersion = new ApiVersion(1, 0);
+        o.ApiVersionReader = new UrlSegmentApiVersionReader();   
+        o.ReportApiVersions = true;                              
+    })
+    .AddMvc()
+    .AddApiExplorer(o =>
+    {
+        o.GroupNameFormat = "'v'V";           
+        o.SubstituteApiVersionInUrl = true;   
+    });
+
+foreach (var version in apiVersions)
+    builder.Services.AddOpenApi(version, o => o.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
+
+builder.Services.AddDonationHubRateLimiting();
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
@@ -116,12 +138,17 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapScalarApiReference(options =>
+    {
+        foreach (var version in apiVersions)
+            options.AddDocument(version, $"DonationHub {version}", isDefault: version == apiVersions[0]);
+    });
 }
 
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
+app.UseRateLimiter();
 
 app.UseAuthorization();
 
