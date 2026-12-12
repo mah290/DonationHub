@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using DonationHub.Api.Authorization;
+using DonationHub.Api.Cors;
 using DonationHub.Api.ExceptionHandling;
 using DonationHub.Api.OpenApi;
 using DonationHub.Api.RateLimiting;
@@ -93,7 +94,7 @@ builder.Services.AddLocalization();
 
 //builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-string[] apiVersions = ["v1"];
+string[] apiVersions = ["v1", "v2"];
 
 builder.Services
     .AddApiVersioning(o =>
@@ -113,6 +114,7 @@ foreach (var version in apiVersions)
     builder.Services.AddOpenApi(version, o => o.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 builder.Services.AddDonationHubRateLimiting();
+builder.Services.AddDonationHubCors();
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
@@ -146,6 +148,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors(CorsExtensions.PolicyName);
 
 app.UseAuthentication();
 app.UseRateLimiter();

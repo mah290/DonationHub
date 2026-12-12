@@ -14,11 +14,11 @@ public sealed record DonationDto(
     DateTime CreatedAt,
     DateTime? CompletedAt,
     string? FailureReason,
-    string? ReceiptNumber)
+    string? ReceiptNumber, bool IsAnonymous)
 {
     public static DonationDto From(Donation d, string campaignTitle) => new(
     d.Id, d.CampaignId, campaignTitle, d.DonorUserId, d.Amount, d.Status,
-    d.CreatedAt, d.CompletedAt, d.FailureReason, d.ReceiptNumber);
+    d.CreatedAt, d.CompletedAt, d.FailureReason, d.ReceiptNumber, d.IsAnonymous);
 }
 
 internal static class DonationReadModel
@@ -30,5 +30,5 @@ internal static class DonationReadModel
         orderby d.CreatedAt descending, d.Id
         select new DonationDto(
             d.Id, d.CampaignId, arabic ? c.TitleAr : c.TitleEn, d.DonorUserId, d.Amount, d.Status,
-            d.CreatedAt, d.CompletedAt, d.FailureReason, d.ReceiptNumber);
+            d.CreatedAt, d.CompletedAt, d.FailureReason, d.ReceiptNumber, d.IsAnonymous);
 }

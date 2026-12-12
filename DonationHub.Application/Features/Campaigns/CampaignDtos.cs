@@ -102,4 +102,19 @@ internal static class CampaignReadModel
         Progress(r.RaisedAmount, r.GoalAmount), DaysLeft(r.EndDate, now),
         r.EndDate, r.CategoryId, r.BannerFileName, r.Status, r.CreatedByUserId,
         r.CreatedAt, r.UpdatedAt, r.RowVersion);
+    
+}
+public sealed record CampaignProgressDto(decimal GoalAmount, decimal RaisedAmount, decimal Percent);
+public sealed record CampaignScheduleDto(DateTime EndDate, int DaysLeft);
+
+public sealed record CampaignDetailsV2Dto(
+    Guid Id, string Title, string Description, Guid CategoryId, string? BannerFileName,
+    CampaignStatus Status, CampaignProgressDto Progress, CampaignScheduleDto Schedule,
+    DateTime CreatedAt, DateTime UpdatedAt)
+{
+    public static CampaignDetailsV2Dto From(CampaignDetailsDto d) => new(
+        d.Id, d.Title, d.Description, d.CategoryId, d.BannerFileName, d.Status,
+        new CampaignProgressDto(d.GoalAmount, d.RaisedAmount, d.ProgressPercent),
+        new CampaignScheduleDto(d.EndDate, d.DaysLeft),
+        d.CreatedAt, d.UpdatedAt);
 }

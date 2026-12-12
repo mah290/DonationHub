@@ -17,5 +17,7 @@ namespace DonationHub.Infrastructure.Persistence
 
         public IQueryable<Campaign> CampaignsIncludingDeleted => 
             context.Campaigns.IgnoreQueryFilters().AsNoTracking();
+        public IQueryable<UserNameRow> DonorNames =>
+            context.Users.AsNoTracking().Select(u => new UserNameRow(u.Id, u.FullName));
     }
 }

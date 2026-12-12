@@ -392,3 +392,30 @@ The Stripe webhook (Sprint 5) is excluded with `[DisableRateLimiting]`. Rejected
 partition by the user id. Counters are kept in memory per instance; behind a reverse proxy the
 forwarded client IP must be configured (`UseForwardedHeaders`), and multiple instances would need a
 shared store.
+
+### CORS
+
+One named policy (`frontend`) built from `CorsOptions` (validated on startup). Allowed origins
+come from configuration (`Cors:AllowedOrigins`, exact `scheme://host[:port]` values; production
+values via environment variables), together with explicit HTTP methods and request headers.
+Wildcard origins, methods and headers are rejected at startup, and `AllowAnyOrigin()` is never
+used, so it can never be combined with `AllowCredentials()`. Credentials are off by default
+because the JWT travels in the `Authorization` header; they can be enabled only together with the
+exact origin list. The policy exposes `Location`, `Retry-After`, `Content-Language` and
+`api-supported-versions` to browsers and caches preflight results (`PreflightMaxAgeSeconds`).
+`UseCors` runs before authentication and rate limiting, so preflight requests are answered
+without a token and error responses (401, 429...) still carry CORS headers.
+
+### Bonus features
+
+- **Anonymous donations (DON-11):** `isAnonymous` is set when the donation is created and cannot
+  change. Public displays hide the donor's name in the SQL projection itself, so it is never loaded
+  or cached; the donor and admins still see the flag on their own records.
+- **Recent donors (DON-12):** `GET /campaigns/{id}/donations/recent?limit=10` lists successful
+  donations (newest first) with `donorName: null` for anonymous ones. It is cached under the
+  campaign's cache group, so a succeeded donation refreshes it immediately.
+- **Cancelled campaigns (CMP-12)** by Admin or owner, and **Specification pattern (CMP-13)** for
+  list filters: see the campaign and pagination sections.
+- **API v2 (SRS §6.8):** `GET /api/v2/campaigns/{id}` returns `progress` and `schedule` as nested
+  objects and omits `rowVersion`/`createdByUserId`. It reuses the v1 query (and its cache), and has
+  its own OpenAPI document (`/openapi/v2.json`) listed in Scalar next to v1.

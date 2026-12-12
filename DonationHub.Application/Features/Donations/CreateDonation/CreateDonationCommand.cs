@@ -17,6 +17,7 @@ namespace DonationHub.Application.Features.Donations.CreateDonation
         [JsonIgnore]public Guid CampaignId { get; init; }
         [JsonIgnore]public Guid UserId { get; init; }
         public decimal Amount { get; init; }
+        public bool IsAnonymous { get; init; }
     }
 
     public sealed class CreateDonationCommandValidator : AbstractValidator<CreateDonationCommand>
@@ -43,7 +44,7 @@ namespace DonationHub.Application.Features.Donations.CreateDonation
             var campaign = await campaigns.GetByIdAsync(cmd.CampaignId, ct);
             if (campaign is null) return CampaignErrors.NotFound();
 
-            var donation = Donation.Create(campaign, cmd.UserId, cmd.Amount, options.Value, now);
+            var donation = Donation.Create(campaign, cmd.UserId, cmd.Amount, options.Value, now , cmd.IsAnonymous);
 
             await donations.AddAsync(donation, ct);
             await uow.SaveChangesAsync(ct);

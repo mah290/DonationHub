@@ -4,6 +4,7 @@ using DonationHub.Api.RateLimiting;
 using DonationHub.Application.Features.Donations.CreateDonation;
 using DonationHub.Application.Features.Donations.GetDonationById;
 using DonationHub.Application.Features.Donations.GetMyDonations;
+using DonationHub.Application.Features.Donations.GetRecentDonors;
 using DonationHub.Domain.Users;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -38,4 +39,10 @@ public sealed class DonationsController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
         => this.ToOk(await mediator.Send(
             new GetDonationByIdQuery(id, User.GetUserId(), User.IsInRole(Roles.Admin), Request.GetLanguage()), ct));
+
+    // DON-12: 
+    [HttpGet("campaigns/{campaignId:guid}/donations/recent"), AllowAnonymous]
+    public async Task<IActionResult> GetRecentDonors(
+        Guid campaignId, [FromQuery] int limit = 10, CancellationToken ct = default)
+        => this.ToOk(await mediator.Send(new GetRecentDonorsQuery(campaignId, limit), ct));
 }

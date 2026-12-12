@@ -56,5 +56,7 @@ namespace DonationHub.Application.Common.Results
 
         public static implicit operator Result<T>(T value) => Success(value);
         public static implicit operator Result<T>(Error error) => Failure(error);
+        public Result<TOut> Map<TOut>(Func<T, TOut> map) =>
+            IsSuccess ? Result<TOut>.Success(map(Value)) : Result<TOut>.Failure(Error);
     }
 }

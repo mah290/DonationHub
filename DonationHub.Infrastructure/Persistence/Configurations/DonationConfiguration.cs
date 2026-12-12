@@ -29,6 +29,7 @@ namespace DonationHub.Infrastructure.Persistence.Configurations
             builder.Property(d => d.FailureReason).HasMaxLength(500);
             builder.Property(d => d.ReceiptNumber).HasMaxLength(50);
             builder.Property(d => d.ReceiptFileName).HasMaxLength(260);
+            builder.Property(d => d.IsAnonymous).IsRequired();
 
             // Campaign -> Donations (Restrict)
             builder.HasOne<Campaign>()

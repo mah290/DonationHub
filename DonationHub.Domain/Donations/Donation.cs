@@ -20,10 +20,11 @@ namespace DonationHub.Domain.Donations
         public string? FailureReason { get; private set; }
         public string? ReceiptNumber { get; private set; }
         public string? ReceiptFileName { get; private set; }
+        public bool IsAnonymous { get; private set; }
         private Donation() { }
 
         public static Donation Create(
-            Campaign campaign, Guid donorUserId, decimal amount, DonationOptions options, DateTime now)
+            Campaign campaign, Guid donorUserId, decimal amount, DonationOptions options, DateTime now, bool isAnonymous = false)
         {
             campaign.EnsureCanAcceptDonation(now);   // Invariant #3
 
@@ -47,7 +48,9 @@ namespace DonationHub.Domain.Donations
                 DonorUserId = donorUserId,
                 Amount = amount,
                 Status = DonationStatus.Pending,
-                CreatedAt = now
+                CreatedAt = now,
+                IsAnonymous = isAnonymous
+
             };
         }
         public void MarkSucceeded(Campaign campaign, string receiptNumber, DateTime now)

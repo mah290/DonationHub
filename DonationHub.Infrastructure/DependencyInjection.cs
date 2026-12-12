@@ -32,6 +32,7 @@ namespace DonationHub.Infrastructure
             services.AddValidatedOptions<JwtOptions>(configuration, JwtOptions.SectionName);
             services.AddValidatedOptions<SeedAdminOptions>(configuration, SeedAdminOptions.SectionName);
             services.AddValidatedOptions<DonationOptions>(configuration, DonationOptions.SectionName);
+            services.AddValidatedOptions<CorsOptions>(configuration, CorsOptions.SectionName);
 
             // Common
             services.AddSingleton(TimeProvider.System);

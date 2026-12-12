@@ -206,6 +206,9 @@ namespace DonationHub.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<bool>("IsAnonymous")
+                        .HasColumnType("bit");
+
                     b.Property<string>("ReceiptFileName")
                         .HasMaxLength(260)
                         .HasColumnType("nvarchar(260)");
