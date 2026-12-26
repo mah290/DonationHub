@@ -2,13 +2,16 @@ using Asp.Versioning;
 using DonationHub.Api.Authorization;
 using DonationHub.Api.Cors;
 using DonationHub.Api.ExceptionHandling;
+using DonationHub.Api.Hangfire;
 using DonationHub.Api.OpenApi;
 using DonationHub.Api.RateLimiting;
 using DonationHub.Application;
 using DonationHub.Application.Common.Abstractions;
 using DonationHub.Application.Resources;
 using DonationHub.Infrastructure;
+using DonationHub.Infrastructure.Jobs;
 using DonationHub.Infrastructure.Options;
+using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
@@ -120,6 +123,8 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
 
+builder.Services.AddBackgroundJobs();
+
 var app = builder.Build();
 
 string[] cultures = ["en", "ar"];
@@ -149,6 +154,16 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors(CorsExtensions.PolicyName);
+
+app.UseMiddleware<DashboardBasicAuthMiddleware>();
+
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = [new DashboardAuthorizationFilter()],
+    DashboardTitle = "DonationHub Jobs",
+    IsReadOnlyFunc = _ => !app.Environment.IsDevelopment(),
+    DisplayStorageConnectionString = false
+});
 
 app.UseAuthentication();
 app.UseRateLimiter();

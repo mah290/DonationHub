@@ -419,3 +419,21 @@ without a token and error responses (401, 429...) still carry CORS headers.
 - **API v2 (SRS §6.8):** `GET /api/v2/campaigns/{id}` returns `progress` and `schedule` as nested
   objects and omits `rowVersion`/`createdByUserId`. It reuses the v1 query (and its cache), and has
   its own OpenAPI document (`/openapi/v2.json`) listed in Scalar next to v1.
+
+
+### Background jobs (Hangfire)
+
+Hangfire runs with SQL Server storage (same connection string, own `HangFire` schema created on
+first start) and an in-process server (`AddHangfireServer`). Every job is retried automatically
+(`HangfireDashboard:RetryAttempts`, minimum 3) by a global filter that also logs each failure at
+`Error` level with the stack trace; jobs that exhaust their retries stay `Failed` in the dashboard.
+
+The dashboard at `/hangfire` is protected with HTTP Basic authentication (a browser cannot send a
+JWT). The credentials come from `HangfireDashboardOptions`, validated on startup, with the password
+supplied only through user secrets or environment variables:
+
+    dotnet user-secrets set "HangfireDashboard:Password" "<at-least-12-characters>" --project DonationHub.Api
+    # production: HangfireDashboard__Username / HangfireDashboard__Password
+
+Credentials are compared in constant time, failed attempts are logged, and outside Development the
+dashboard is read-only. The app refuses to start if the password is missing.

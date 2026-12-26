@@ -33,6 +33,7 @@ namespace DonationHub.Infrastructure
             services.AddValidatedOptions<SeedAdminOptions>(configuration, SeedAdminOptions.SectionName);
             services.AddValidatedOptions<DonationOptions>(configuration, DonationOptions.SectionName);
             services.AddValidatedOptions<CorsOptions>(configuration, CorsOptions.SectionName);
+            services.AddValidatedOptions<HangfireDashboardOptions>(configuration, HangfireDashboardOptions.SectionName);
 
             // Common
             services.AddSingleton(TimeProvider.System);
