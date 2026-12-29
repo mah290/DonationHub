@@ -14,6 +14,8 @@ namespace DonationHub.Application.Common.Abstractions
         IQueryable<Donation> Donations { get; }
         IQueryable<Campaign> CampaignsIncludingDeleted { get; }
         IQueryable<UserNameRow> DonorNames { get; }
+        IQueryable<UserContactRow> UserContacts { get; }
     }
-    public sealed record UserNameRow(Guid Id, string FullName);   
+    public sealed record UserNameRow(Guid Id, string FullName);
+    public sealed record UserContactRow(Guid Id, string Email, string FullName, string PreferredLanguage);
 }

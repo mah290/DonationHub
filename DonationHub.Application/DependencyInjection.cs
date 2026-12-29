@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Common.Behaviors;
-using DonationHub.Application.Features.Categories;
 using DonationHub.Application.Features.Auth;
+using DonationHub.Application.Features.Categories;
+using DonationHub.Application.Features.Notifications;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -25,6 +26,7 @@ namespace DonationHub.Application
 
             services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
             services.AddScoped<TokenIssuer>();
+            services.AddSingleton<IEmailTemplates, EmailTemplates>();
             return services;
         }
     }

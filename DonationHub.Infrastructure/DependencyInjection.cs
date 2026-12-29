@@ -4,10 +4,13 @@ using DonationHub.Application.Features.Auth;
 using DonationHub.Application.Features.Campaigns;
 using DonationHub.Application.Features.Categories;
 using DonationHub.Application.Features.Donations;
+using DonationHub.Application.Features.Notifications.Jobs;
 using DonationHub.Domain.Donations;
 using DonationHub.Infrastructure.Caching;
+using DonationHub.Infrastructure.Email;
 using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Interceptors;
+using DonationHub.Infrastructure.Jobs;
 using DonationHub.Infrastructure.Options;
 using DonationHub.Infrastructure.Persistence;
 using DonationHub.Infrastructure.Seeding;
@@ -102,6 +105,10 @@ namespace DonationHub.Infrastructure
                     ? sp.GetRequiredService<DistributedCacheService>()
                     : sp.GetRequiredService<MemoryCacheService>());
             services.AddValidatedOptions<RateLimitOptions>(configuration, RateLimitOptions.SectionName);
+            services.AddValidatedOptions<EmailOptions>(configuration, EmailOptions.SectionName);
+            services.AddTransient<IEmailService, MailKitEmailService>();
+            services.AddScoped<IBackgroundJobScheduler, HangfireJobScheduler>();
+            services.AddScoped<NotificationJobs>();
             return services;
         }
     }

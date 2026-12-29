@@ -437,3 +437,19 @@ supplied only through user secrets or environment variables:
 
 Credentials are compared in constant time, failed attempts are logged, and outside Development the
 dashboard is read-only. The app refuses to start if the password is missing.
+
+### Transactional email (MailKit + Mailpit)
+
+`IEmailService` (Application) is implemented with MailKit/MimeKit in Infrastructure, configured
+by `EmailOptions` (host, port, sender, TLS mode; credentials only through user secrets or
+environment variables). Emails are never sent in the HTTP request: domain events
+(`DonationSucceededEvent`, `CampaignCompletedEvent`) are published only after the database commit
+and enqueue Hangfire jobs that carry just an id (the job loads fresh data and the recipient's
+`PreferredLanguage`). A failing send throws, so the global retry filter re-runs the job at least 3
+times and logs every failure at `Error`. Templates are HTML, HTML-encode every dynamic value, and
+Arabic emails use `<html dir="rtl" lang="ar">`.
+
+In Development, emails go to the local Mailpit container (nothing real is sent):
+
+    docker run -d --name donationhub-mailpit -p 8025:8025 -p 1025:1025 axllent/mailpit
+    # inbox UI: http://localhost:8025

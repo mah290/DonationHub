@@ -74,6 +74,7 @@ namespace DonationHub.Domain.Donations
             Status = DonationStatus.Succeeded;
             CompletedAt = now;
             campaign.RegisterSucceededDonation(Amount, now);
+            Raise(new DonationSucceededEvent(Id, CampaignId, now));
         }
 
         // Invariant #8

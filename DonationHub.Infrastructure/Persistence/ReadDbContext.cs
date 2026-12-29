@@ -19,5 +19,7 @@ namespace DonationHub.Infrastructure.Persistence
             context.Campaigns.IgnoreQueryFilters().AsNoTracking();
         public IQueryable<UserNameRow> DonorNames =>
             context.Users.AsNoTracking().Select(u => new UserNameRow(u.Id, u.FullName));
+        public IQueryable<UserContactRow> UserContacts =>
+            context.Users.AsNoTracking().Select(u => new UserContactRow(u.Id, u.Email!, u.FullName, u.PreferredLanguage));
     }
 }
